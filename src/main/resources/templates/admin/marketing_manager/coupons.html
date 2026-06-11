@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVista - Discount Coupons</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            border-right: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: #495057;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar .nav-link {
+            color: #495057;
+            margin: 4px 8px;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: #007bff;
+            background-color: rgba(0,123,255,0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: #007bff;
+            background-color: rgba(0,123,255,0.1);
+            font-weight: 600;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+        }
+        
+        .admin-header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            padding: 20px;
+        }
+        
+        .card {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.02);
+        }
+        
+        .coupon-code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border: 1px solid #e9ecef;
+            color: #495057;
+            display: inline-block;
+        }
+        
+        .badge-active {
+            background-color: #28a745;
+        }
+        
+        .badge-inactive {
+            background-color: #6c757d;
+        }
+        
+        .badge-expired {
+            background-color: #dc3545;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            border-radius: 6px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            color: #e9ecef;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 20px;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4><i class="fas fa-dollar-sign me-2"></i>Finance Manager</h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/marketing-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/marketing-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <hr style="border-color: #e9ecef; margin: 16px 8px;">
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">Discount Coupons</h2>
+                            <p class="text-muted mb-0 mt-2">Manage movie ticket discount coupons</p>
+                        </div>
+                        <a href="/admin/marketing-manager/coupons/create" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create Coupon
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Content -->
+                <div class="p-4">
+                    <!-- Alerts -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <!-- Coupons Table -->
+                    <div class="card">
+                        <div th:if="${coupons.isEmpty()}" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h5>No Coupons Found</h5>
+                            <p>Create your first discount coupon to get started</p>
+                            <a href="/admin/marketing-manager/coupons/create" class="btn btn-primary mt-3">
+                                <i class="fas fa-plus me-2"></i>Create First Coupon
+                            </a>
+                        </div>
+                        
+                        <div th:if="${!coupons.isEmpty()}" class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Coupon Code</th>
+                                        <th>Type</th>
+                                        <th>Discount</th>
+                                        <th>Valid From</th>
+                                        <th>Valid Until</th>
+                                        <th>Times Used</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="coupon : ${coupons}">
+                                        <td>
+                                            <span class="coupon-code" th:text="${coupon.couponCode}"></span>
+                                        </td>
+                                        <td>
+                                            <span th:text="${coupon.discountType.displayName}"></span>
+                                        </td>
+                                        <td>
+                                            <strong th:text="${coupon.formattedDiscount}"></strong>
+                                        </td>
+                                        <td th:text="${coupon.validFrom}"></td>
+                                        <td th:text="${coupon.validUntil}"></td>
+                                        <td>
+                                            <span th:text="${coupon.timesUsed}"></span>
+                                            <span th:if="${coupon.usageLimit}" th:text="' / ' + ${coupon.usageLimit}" class="text-muted"></span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${coupon.statusBadge == 'Active'}" class="badge badge-active">
+                                                <i class="fas fa-check-circle me-1"></i> Active
+                                            </span>
+                                            <span th:if="${coupon.statusBadge == 'Inactive'}" class="badge badge-inactive">
+                                                <i class="fas fa-times-circle me-1"></i> Inactive
+                                            </span>
+                                            <span th:if="${coupon.statusBadge == 'Expired'}" class="badge badge-expired">
+                                                <i class="fas fa-calendar-times me-1"></i> Expired
+                                            </span>
+                                            <span th:if="${coupon.statusBadge == 'Not Started'}" class="badge bg-warning">
+                                                <i class="fas fa-clock me-1"></i> Not Started
+                                            </span>
+                                            <span th:if="${coupon.statusBadge == 'Used Up'}" class="badge bg-secondary">
+                                                <i class="fas fa-ban me-1"></i> Used Up
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a th:href="'/admin/marketing-manager/coupons/view/' + ${coupon.id}" class="btn btn-sm btn-info text-white" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a th:href="'/admin/marketing-manager/coupons/edit/' + ${coupon.id}" class="btn btn-sm btn-warning" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form th:action="'/admin/marketing-manager/coupons/delete/' + ${coupon.id}" method="POST" style="display: inline;">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this coupon?');">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

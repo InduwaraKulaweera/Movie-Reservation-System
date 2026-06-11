@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVista - View Discount Coupon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            border-right: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: #495057;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar .nav-link {
+            color: #495057;
+            margin: 4px 8px;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: #007bff;
+            background-color: rgba(0,123,255,0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: #007bff;
+            background-color: rgba(0,123,255,0.1);
+            font-weight: 600;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+        }
+        
+        .admin-header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            padding: 20px;
+        }
+        
+        .card {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        
+        .coupon-header {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .coupon-code-display {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 2px dashed white;
+        }
+        
+        .detail-row {
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .detail-value {
+            color: #212529;
+        }
+        
+        .badge {
+            font-weight: 600;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 20px;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4><i class="fas fa-dollar-sign me-2"></i>Finance Manager</h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/marketing-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/marketing-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <hr style="border-color: #e9ecef; margin: 16px 8px;">
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">View Discount Coupon</h2>
+                            <p class="text-muted mb-0 mt-2">Coupon details and usage statistics</p>
+                        </div>
+                        <a href="/admin/marketing-manager/coupons" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Back
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Content -->
+                <div class="p-4">
+                    <!-- Coupon Header Card -->
+                    <div class="coupon-header">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-uppercase" style="font-size: 0.85rem; opacity: 0.8; margin-bottom: 10px;">Coupon Code</div>
+                                <div class="coupon-code-display" th:text="${coupon.couponCode}"></div>
+                                <div style="font-size: 0.9rem; opacity: 0.9;">
+                                    <span th:text="${coupon.formattedDiscount}"></span>
+                                    <span th:if="${coupon.description}" style="margin-left: 15px;" th:text="' - ' + ${coupon.description}"></span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="badge" th:if="${coupon.statusBadge == 'Active'}" style="background-color: rgba(255,255,255,0.3); color: white;">
+                                    <i class="fas fa-check-circle me-1"></i> Active
+                                </div>
+                                <div class="badge" th:if="${coupon.statusBadge == 'Inactive'}" style="background-color: rgba(255,255,255,0.3); color: white;">
+                                    <i class="fas fa-times-circle me-1"></i> Inactive
+                                </div>
+                                <div class="badge" th:if="${coupon.statusBadge == 'Expired'}" style="background-color: rgba(255,255,255,0.3); color: white;">
+                                    <i class="fas fa-calendar-times me-1"></i> Expired
+                                </div>
+                                <div class="badge" th:if="${coupon.statusBadge == 'Not Started'}" style="background-color: rgba(255,255,255,0.3); color: white;">
+                                    <i class="fas fa-clock me-1"></i> Not Started
+                                </div>
+                                <div class="badge" th:if="${coupon.statusBadge == 'Used Up'}" style="background-color: rgba(255,255,255,0.3); color: white;">
+                                    <i class="fas fa-ban me-1"></i> Used Up
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Details Card -->
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Coupon Details</h5>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Discount Type -->
+                                    <div class="detail-row">
+                                        <div class="detail-label">Discount Type</div>
+                                        <div class="detail-value" th:text="${coupon.discountType.displayName}"></div>
+                                    </div>
+                                    
+                                    <!-- Discount Value -->
+                                    <div class="detail-row">
+                                        <div class="detail-label">Discount Value</div>
+                                        <div class="detail-value">
+                                            <span th:if="${coupon.discountType.name() == 'PERCENTAGE'}" th:text="${coupon.discountValue} + '%'"></span>
+                                            <span th:if="${coupon.discountType.name() == 'FIXED_AMOUNT'}" th:text="'LKR ' + ${coupon.discountValue}"></span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Minimum Amount -->
+                                    <div class="detail-row" th:if="${coupon.minimumAmount}">
+                                        <div class="detail-label">Minimum Amount</div>
+                                        <div class="detail-value" th:text="'LKR ' + ${coupon.minimumAmount}"></div>
+                                    </div>
+                                    
+                                    <!-- Maximum Discount -->
+                                    <div class="detail-row" th:if="${coupon.maximumDiscount}">
+                                        <div class="detail-label">Maximum Discount</div>
+                                        <div class="detail-value" th:text="'LKR ' + ${coupon.maximumDiscount}"></div>
+                                    </div>
+                                    
+                                    <!-- Valid From -->
+                                    <div class="detail-row">
+                                        <div class="detail-label">Valid From</div>
+                                        <div class="detail-value" th:text="${coupon.validFrom}"></div>
+                                    </div>
+                                    
+                                    <!-- Valid Until -->
+                                    <div class="detail-row">
+                                        <div class="detail-label">Valid Until</div>
+                                        <div class="detail-value" th:text="${coupon.validUntil}"></div>
+                                    </div>
+                                    
+                                    <!-- Description -->
+                                    <div class="detail-row" th:if="${coupon.description}">
+                                        <div class="detail-label">Description</div>
+                                        <div class="detail-value" th:text="${coupon.description}"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Statistics Card -->
+                        <div class="col-lg-4">
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Usage Statistics</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="detail-row">
+                                        <div class="detail-label">Times Used</div>
+                                        <div class="detail-value" th:text="${coupon.timesUsed}"></div>
+                                    </div>
+                                    
+                                    <div class="detail-row">
+                                        <div class="detail-label">Usage Limit</div>
+                                        <div class="detail-value">
+                                            <span th:if="${coupon.usageLimit}" th:text="${coupon.usageLimit}"></span>
+                                            <span th:if="!${coupon.usageLimit}" class="text-muted">Unlimited</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="detail-row" th:if="${coupon.usageLimit}">
+                                        <div class="detail-label">Remaining Uses</div>
+                                        <div class="detail-value" th:text="${coupon.usageLimit - coupon.timesUsed}"></div>
+                                    </div>
+                                    
+                                    <div class="detail-row">
+                                        <div class="detail-label">Active Status</div>
+                                        <div class="detail-value">
+                                            <span class="badge bg-success" th:if="${coupon.active}">
+                                                <i class="fas fa-check-circle me-1"></i> Active
+                                            </span>
+                                            <span class="badge bg-danger" th:if="!${coupon.active}">
+                                                <i class="fas fa-times-circle me-1"></i> Inactive
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Actions -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <a th:href="'/admin/marketing-manager/coupons/edit/' + ${coupon.id}" class="btn btn-primary w-100 mb-2">
+                                        <i class="fas fa-edit me-2"></i>Edit Coupon
+                                    </a>
+                                    <form th:action="'/admin/marketing-manager/coupons/delete/' + ${coupon.id}" method="POST">
+                                        <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to delete this coupon?');">
+                                            <i class="fas fa-trash me-2"></i>Delete Coupon
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

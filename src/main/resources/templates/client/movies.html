@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Movies - CineVista</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #3b82f6;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gold: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: #1f2937;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #ffffff !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .navbar-brand i {
+            color: var(--primary);
+        }
+
+        .nav-link {
+            color: #6b7280 !important;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary) !important;
+        }
+
+        .nav-link.active {
+            color: var(--primary) !important;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 2px;
+        }
+
+        .profile-dropdown .dropdown-toggle {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-dropdown .dropdown-toggle:hover {
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .profile-dropdown .dropdown-menu {
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e5e7eb;
+            padding: 10px;
+            min-width: 220px;
+        }
+
+        .profile-dropdown .dropdown-item {
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 5px 0;
+            transition: all 0.3s;
+            color: #1f2937;
+        }
+
+        .profile-dropdown .dropdown-item:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+        }
+
+        .profile-dropdown .dropdown-divider {
+            margin: 10px 0;
+            border-color: #e5e7eb;
+        }
+
+        .movies-container {
+            padding: 80px 0;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            color: #1f2937;
+            margin-bottom: 60px;
+        }
+
+        .page-header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .page-header p {
+            font-size: 1.3rem;
+            opacity: 0.8;
+            color: #6b7280;
+        }
+
+        .genre-filter {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+
+        .genre-btn {
+            padding: 12px 28px;
+            border: 2px solid #e5e7eb;
+            background: #f9fafb;
+            color: #1f2937;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .genre-btn:hover, .genre-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-color: transparent;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 35px;
+            padding: 0 20px;
+        }
+
+        .movie-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.2);
+            border-color: var(--primary);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+
+        .movie-info {
+            padding: 25px;
+        }
+
+        .movie-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+
+        .movie-genre {
+            display: inline-block;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .movie-rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .movie-rating i {
+            color: var(--gold);
+        }
+
+        .movie-duration {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Modal Styles */
+        .modal-content {
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 25px 35px;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .modal-body {
+            padding: 35px;
+            background: #ffffff;
+            color: #1f2937;
+        }
+
+        .btn-close-white {
+            filter: brightness(0) invert(1);
+        }
+
+        .movie-detail-poster {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .detail-section {
+            margin-bottom: 25px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .detail-value {
+            color: #6b7280;
+            line-height: 1.8;
+        }
+
+        .price-section {
+            background: #f9fafb;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+            border: 1px solid #e5e7eb;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .price-label {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .price-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .vip-badge {
+            background: linear-gradient(135deg, var(--gold), #f97316);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-left: 8px;
+            font-weight: 600;
+        }
+
+        .showtimes {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .showtime-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--primary);
+            background: #f9fafb;
+            color: var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .showtime-btn:hover, .showtime-btn.selected {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-color: transparent;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .showtime-btn.past-showtime {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #e5e7eb;
+            border-color: #d1d5db;
+            color: #9ca3af;
+        }
+
+        .showtime-btn.past-showtime:hover {
+            background: #e5e7eb;
+            border-color: #d1d5db;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Date Input Styling */
+        input[type="date"] {
+            color: #1f2937;
+        }
+
+        input[type="date"]::placeholder {
+            color: #9ca3af;
+        }
+
+        input[type="date"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .book-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.5);
+        }
+
+        .book-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px;
+            color: #1f2937;
+            font-size: 1.3rem;
+        }
+
+        .no-movies {
+            text-align: center;
+            padding: 80px;
+            color: #6b7280;
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/client/movies">
+                <i class="fas fa-film me-2"></i>CineVista
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/client/movies">
+                            <i class="fas fa-film me-2"></i>Movies
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/client/bookings">
+                            <i class="fas fa-ticket-alt me-2"></i>My Bookings
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown profile-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="/client/profile">
+                                    <i class="fas fa-user me-2"></i>My Profile
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="#" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- Main Content -->
+    <div class="movies-container">
+        <div class="page-header">
+            <h1><i class="fas fa-film me-3"></i>Now Showing</h1>
+            <p>Select a movie to book your seats</p>
+        </div>
+
+        <!-- Genre Filter -->
+        <div class="genre-filter">
+            <button class="genre-btn active" data-genre="all">All</button>
+            <button class="genre-btn" data-genre="Action">Action</button>
+            <button class="genre-btn" data-genre="Sci-Fi">Sci-Fi</button>
+            <button class="genre-btn" data-genre="Drama">Drama</button>
+            <button class="genre-btn" data-genre="Crime">Crime</button>
+            <button class="genre-btn" data-genre="Thriller">Thriller</button>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin fa-3x mb-3"></i>
+            <p>Loading movies...</p>
+        </div>
+
+        <!-- Movies Grid -->
+        <div class="movies-grid" id="moviesGrid" style="display: none;"></div>
+
+        <!-- No Movies Message -->
+        <div class="no-movies" id="noMovies" style="display: none;">
+            <i class="fas fa-film fa-3x mb-3"></i>
+            <p>No movies available</p>
+        </div>
+    </div>
+
+    <!-- Movie Details Modal -->
+    <div class="modal fade" id="movieModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalMovieTitle"></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <img id="modalMoviePoster" class="movie-detail-poster" alt="Movie Poster">
+                        </div>
+                        <div class="col-md-7">
+                            <div class="detail-section">
+                                <div class="detail-label">Description</div>
+                                <div class="detail-value" id="modalMovieDescription"></div>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <div class="detail-label">Director</div>
+                                <div class="detail-value" id="modalMovieDirector"></div>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <div class="detail-label">Cast</div>
+                                <div class="detail-value" id="modalMovieCast"></div>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <div class="detail-label">Duration</div>
+                                <div class="detail-value">
+                                    <i class="fas fa-clock me-1"></i>
+                                    <span id="modalMovieDuration"></span> minutes
+                                </div>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <div class="detail-label">Rating</div>
+                                <div class="detail-value">
+                                    <span class="badge bg-warning text-dark" id="modalMovieRating"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Section -->
+                    <div class="price-section">
+                        <h6 class="mb-3"><i class="fas fa-ticket-alt me-2"></i>Ticket Prices</h6>
+                        <div class="price-item">
+                            <span class="price-label">Regular Seats</span>
+                            <span class="price-value">$<span id="modalRegularPrice"></span></span>
+                        </div>
+                        <div class="price-item">
+                            <span class="price-label">
+                                VIP Seats
+                                <span class="vip-badge">50% PREMIUM</span>
+                            </span>
+                            <span class="price-value">$<span id="modalVipPrice"></span></span>
+                        </div>
+                    </div>
+
+                    <!-- Date Selection -->
+                    <div class="detail-section">
+                        <div class="detail-label">
+                            <i class="fas fa-calendar me-2"></i>Select Date
+                        </div>
+                        <input type="date" id="bookingDate" class="form-control" style="background: #f9fafb; border: 2px solid #e5e7eb; color: #1f2937; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                    </div>
+
+                    <!-- Showtimes -->
+                    <div class="detail-section">
+                        <div class="detail-label">
+                            <i class="fas fa-clock me-2"></i>Select Showtime
+                        </div>
+                        <div class="showtimes" id="modalShowtimes"></div>
+                    </div>
+
+                    <!-- Book Button -->
+                    <button class="book-btn" id="bookSeatsBtn" disabled>
+                        <i class="fas fa-couch me-2"></i>Select a Showtime to Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let allMovies = [];
+        let selectedMovie = null;
+        let selectedShowtime = null;
+
+        // Load movies on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserName();
+            loadMovies();
+            setupGenreFilter();
+        });
+
+        // Load user name
+        function loadUserName() {
+            const username = sessionStorage.getItem('username') || localStorage.getItem('username') || 'User';
+            document.getElementById('userName').textContent = username;
+        }
+
+        // Load all movies
+        function loadMovies() {
+            fetch('/client/movies/api/all')
+                .then(response => response.json())
+                .then(movies => {
+                    allMovies = movies;
+                    displayMovies(movies);
+                    document.getElementById('loading').style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Error loading movies:', error);
+                    document.getElementById('loading').innerHTML = '<i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p>Error loading movies</p>';
+                });
+        }
+
+        // Display movies in grid
+        function displayMovies(movies) {
+            const grid = document.getElementById('moviesGrid');
+            
+            if (movies.length === 0) {
+                grid.style.display = 'none';
+                document.getElementById('noMovies').style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            document.getElementById('noMovies').style.display = 'none';
+            
+            grid.innerHTML = movies.map(movie => `
+                <div class="movie-card" onclick="showMovieDetails(${movie.id})">
+                    <img src="${movie.posterUrl}" alt="${movie.title}" class="movie-poster" 
+                         onerror="this.src='https://via.placeholder.com/280x400?text=${encodeURIComponent(movie.title)}'">
+                    <div class="movie-info">
+                        <h3 class="movie-title">${movie.title}</h3>
+                        <span class="movie-genre">${movie.genre}</span>
+                        <div class="movie-meta">
+                            <div class="movie-rating">
+                                <i class="fas fa-star"></i>
+                                <span>${movie.rating}</span>
+                            </div>
+                            <div class="movie-duration">
+                                <i class="fas fa-clock"></i>
+                                <span>${movie.duration} min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Genre filter setup
+        function setupGenreFilter() {
+            document.querySelectorAll('.genre-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const genre = this.dataset.genre;
+                    if (genre === 'all') {
+                        displayMovies(allMovies);
+                    } else {
+                        const filtered = allMovies.filter(m => m.genre === genre);
+                        displayMovies(filtered);
+                    }
+                });
+            });
+        }
+
+        // Update showtimes based on selected date
+        function updateShowtimes() {
+            if (!selectedMovie) return;
+            
+            const selectedDate = document.getElementById('bookingDate').value;
+            const today = new Date();
+            const bookingDate = new Date(selectedDate);
+            const isToday = bookingDate.toDateString() === today.toDateString();
+            
+            const showtimesContainer = document.getElementById('modalShowtimes');
+            const currentTime = today.getHours() * 60 + today.getMinutes(); // Current time in minutes
+            
+            showtimesContainer.innerHTML = selectedMovie.showTimesList.map(time => {
+                const [hours, minutes] = time.split(':').map(Number);
+                const showTimeInMinutes = hours * 60 + minutes;
+                const isPast = isToday && showTimeInMinutes <= currentTime;
+                
+                return `
+                    <button class="showtime-btn ${isPast ? 'past-showtime' : ''}" 
+                            onclick="${isPast ? '' : `selectShowtime('${time}')`}" 
+                            ${isPast ? 'disabled' : ''}>
+                        ${time} ${isPast ? '(Past)' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+        function showMovieDetails(movieId) {
+            fetch(`/client/movies/api/${movieId}`)
+                .then(response => response.json())
+                .then(movie => {
+                    selectedMovie = movie;
+                    selectedShowtime = null;
+                    
+                    // Populate modal
+                    document.getElementById('modalMovieTitle').textContent = movie.title;
+                    document.getElementById('modalMoviePoster').src = movie.posterUrl;
+                    document.getElementById('modalMovieDescription').textContent = movie.description;
+                    document.getElementById('modalMovieDirector').textContent = movie.director;
+                    document.getElementById('modalMovieCast').textContent = movie.cast;
+                    document.getElementById('modalMovieDuration').textContent = movie.duration;
+                    document.getElementById('modalMovieRating').textContent = movie.rating;
+                    document.getElementById('modalRegularPrice').textContent = movie.regularPrice.toFixed(2);
+                    document.getElementById('modalVipPrice').textContent = movie.vipPrice.toFixed(2);
+                    
+                    // Setup date picker with minimum date as today
+                    const dateInput = document.getElementById('bookingDate');
+                    const today = new Date();
+                    const maxDate = new Date();
+                    maxDate.setDate(today.getDate() + 30); // Allow booking up to 30 days ahead
+                    
+                    dateInput.min = today.toISOString().split('T')[0];
+                    dateInput.max = maxDate.toISOString().split('T')[0];
+                    dateInput.value = today.toISOString().split('T')[0];
+                    
+                    // Update showtimes when date changes
+                    updateShowtimes();
+                    dateInput.addEventListener('change', updateShowtimes);
+                    
+                    // Reset book button
+                    const bookBtn = document.getElementById('bookSeatsBtn');
+                    bookBtn.disabled = true;
+                    bookBtn.innerHTML = '<i class="fas fa-couch me-2"></i>Select a Showtime to Continue';
+                    
+                    // Show modal
+                    new bootstrap.Modal(document.getElementById('movieModal')).show();
+                })
+                .catch(error => {
+                    console.error('Error loading movie details:', error);
+                    alert('Error loading movie details');
+                });
+        }
+
+        // Select showtime
+        function selectShowtime(time) {
+            selectedShowtime = time;
+            
+            // Update UI
+            document.querySelectorAll('.showtime-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            
+            // Enable book button
+            const bookBtn = document.getElementById('bookSeatsBtn');
+            bookBtn.disabled = false;
+            bookBtn.innerHTML = `<i class="fas fa-couch me-2"></i>Book Seats for ${time}`;
+            bookBtn.onclick = proceedToBooking;
+        }
+
+        // Proceed to seat booking
+        function proceedToBooking() {
+            if (selectedMovie && selectedShowtime) {
+                const selectedDate = document.getElementById('bookingDate').value;
+                window.location.href = `/client/movies/select-seats?movieId=${selectedMovie.id}&showtime=${encodeURIComponent(selectedShowtime)}&date=${selectedDate}`;
+            }
+        }
+
+        // Session validation - prevent back button access after logout
+        function validateSession() {
+            // Disable back button functionality after logout
+            window.history.pushState(null, null, window.location.href);
+            window.onpopstate = function() {
+                window.history.pushState(null, null, window.location.href);
+            };
+        }
+        
+        // Call session validation on page load
+        validateSession();
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear session storage first
+                sessionStorage.clear();
+                localStorage.clear();
+                
+                fetch('/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                }).then(() => {
+                    // Prevent back button
+                    window.location.replace('/');
+                }).catch(() => {
+                    // Prevent back button
+                    window.location.replace('/');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

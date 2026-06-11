@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVista - Finance Manager Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            border-right: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: #495057;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar .nav-link {
+            color: #495057;
+            margin: 4px 8px;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: #007bff;
+            background-color: rgba(0,123,255,0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: #007bff;
+            background-color: rgba(0,123,255,0.1);
+            font-weight: 600;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+        }
+        
+        .admin-header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            padding: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            transform: translateY(-2px);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #007bff;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #212529;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        .card {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            transition: all 0.2s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 20px;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4><i class="fas fa-dollar-sign me-2"></i>Finance Manager</h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link active" href="/admin/marketing-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/marketing-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <hr style="border-color: #e9ecef; margin: 16px 8px;">
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">Dashboard</h2>
+                            <p class="text-muted mb-0 mt-2">Welcome back, Finance Manager</p>
+                        </div>
+                        <div>
+                            <span class="badge bg-primary">Finance Manager</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Content -->
+                <div class="p-4">
+                    <!-- Alerts -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <!-- Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 col-lg-3 mb-3">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-ticket-alt"></i>
+                                </div>
+                                <div class="stat-value" th:text="${totalCoupons}">0</div>
+                                <div class="stat-label">Total Coupons</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3 mb-3">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="color: #28a745;">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stat-value" th:text="${activeCoupons}">0</div>
+                                <div class="stat-label">Active Coupons</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3 mb-3">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="color: #ffc107;">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="stat-value" th:text="${validCoupons}">0</div>
+                                <div class="stat-label">Valid Now</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-lg-3 mb-3">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="color: #dc3545;">
+                                    <i class="fas fa-calendar-times"></i>
+                                </div>
+                                <div class="stat-value" th:text="${expiredCoupons}">0</div>
+                                <div class="stat-label">Expired Coupons</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-light border-bottom">
+                                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <a href="/admin/marketing-manager/coupons/create" class="btn btn-primary me-2">
+                                        <i class="fas fa-plus me-2"></i>Create New Coupon
+                                    </a>
+                                    <a href="/admin/marketing-manager/coupons" class="btn btn-outline-primary">
+                                        <i class="fas fa-list me-2"></i>View All Coupons
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

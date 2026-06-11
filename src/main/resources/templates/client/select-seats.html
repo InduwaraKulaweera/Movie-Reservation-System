@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Seats - CineVista</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --dark-bg: #ffffff;
+            --dark-alt: #f9fafb;
+            --gold-color: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: #ffffff !important;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .navbar-brand i {
+            color: var(--primary-color);
+        }
+
+        .nav-link {
+            color: #6b7280 !important;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+            transform: translateY(-2px);
+        }
+
+        .profile-dropdown .dropdown-toggle {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-dropdown .dropdown-toggle:hover {
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .profile-dropdown .dropdown-menu {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e5e7eb;
+            padding: 10px;
+            min-width: 220px;
+        }
+
+        .profile-dropdown .dropdown-item {
+            color: #1f2937;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 5px 0;
+            transition: all 0.3s;
+        }
+
+        .profile-dropdown .dropdown-item:hover {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+        }
+
+        .profile-dropdown .dropdown-divider {
+            margin: 10px 0;
+            border-color: #e5e7eb;
+        }
+
+        .container {
+            padding: 50px 20px;
+            max-width: 1400px;
+        }
+
+        .movie-header {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 35px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .movie-info-row {
+            display: flex;
+            align-items: center;
+            gap: 35px;
+        }
+
+        .movie-poster-small {
+            width: 140px;
+            height: 210px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .movie-details h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6b7280;
+            font-size: 1rem;
+        }
+
+        .showtime-badge {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .date-badge {
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .theater-selector {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 35px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .theater-selector h3 {
+            color: #1f2937;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .theater-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .theater-card {
+            background: #ffffff;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theater-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-8px);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.15);
+        }
+
+        .theater-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.08);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.15);
+        }
+
+        .theater-name {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .theater-capacity {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .seats-container {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .seats-container.active {
+            display: block;
+        }
+
+        .screen {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 0 0 20px 20px;
+            margin-top: 40px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .seats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .sections-horizontal {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .seat-section {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 25px;
+            flex: 1;
+            min-width: 400px;
+            max-width: 600px;
+        }
+
+        .seat-section.vip-section {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .section-header {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+
+        .section-header.vip {
+            background: linear-gradient(135deg, var(--gold-color), #f97316);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .seat-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .row-label {
+            min-width: 50px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .row-seats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .seat {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .seat.available {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            color: #1e40af;
+        }
+
+        .seat.available:hover {
+            transform: scale(1.15);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+            background: #3b82f6;
+            color: white;
+        }
+
+        .seat.vip.available {
+            background: #fef3c7;
+            border-color: var(--gold-color);
+            color: #92400e;
+        }
+
+        .seat.vip.available:hover {
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+            background: var(--gold-color);
+            color: white;
+        }
+
+        .seat.selected {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border-color: transparent;
+            transform: scale(1.15);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .seat.occupied {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .seat.reserved {
+            background: #e5e7eb;
+            border-color: #9ca3af;
+            color: #6b7280;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .seat-spacer {
+            width: 45px;
+            height: 45px;
+            visibility: hidden;
+        }
+
+        .seat-gap {
+            width: 20px;
+            height: 45px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin: 35px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1f2937;
+        }
+
+        .legend-box {
+            width: 35px;
+            height: 35px;
+            border-radius: 6px;
+        }
+
+        .booking-summary {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #f9fafb, #ffffff);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            z-index: 1000;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .booking-summary.active {
+            transform: translateY(0);
+        }
+
+        .summary-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .summary-details {
+            display: flex;
+            gap: 35px;
+            flex-wrap: wrap;
+        }
+
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .summary-label {
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        .summary-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .total-price {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .confirm-btn {
+            padding: 18px 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.3);
+        }
+
+        .confirm-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px;
+            color: #1f2937;
+            font-size: 1.3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .sections-horizontal {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .seat-section {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .movie-info-row {
+                flex-direction: column;
+            }
+
+            .seat {
+                width: 38px;
+                height: 38px;
+                font-size: 0.8rem;
+            }
+
+            .seat-spacer {
+                width: 38px;
+                height: 38px;
+            }
+
+            .seat-gap {
+                width: 15px;
+                height: 38px;
+            }
+
+            .seat-section {
+                min-width: 100%;
+                padding: 20px;
+            }
+
+            .summary-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .page-header h2 {
+                font-size: 1.8rem;
+            }
+
+            .sections-horizontal {
+                gap: 20px;
+            }
+
+            .row-label {
+                min-width: 35px;
+                font-size: 0.85rem;
+            }
+
+            .row-seats {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/client/movies">
+                <i class="fas fa-film me-2"></i>CineVista
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/client/movies">
+                            <i class="fas fa-film me-2"></i>Movies
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/client/bookings">
+                            <i class="fas fa-ticket-alt me-2"></i>My Bookings
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown profile-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="/client/profile">
+                                    <i class="fas fa-user me-2"></i>My Profile
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="#" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Movie Header -->
+        <div class="movie-header">
+            <div class="movie-info-row">
+                <img th:src="${movie.posterUrl}" alt="Movie Poster" class="movie-poster-small" 
+                     onerror="this.src='https://via.placeholder.com/120x180?text=Movie'">
+                <div class="movie-details">
+                    <h2 th:text="${movie.title}">Movie Title</h2>
+                    <div class="movie-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-tag"></i>
+                            <span th:text="${movie.genre}">Genre</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${movie.duration} + ' min'">Duration</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-star text-warning"></i>
+                            <span th:text="${movie.rating}">Rating</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="date-badge">
+                                <i class="fas fa-calendar me-2"></i>
+                                <span th:text="${selectedDate}">Date</span>
+                            </span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="showtime-badge">
+                                <i class="fas fa-clock me-2"></i>
+                                <span th:text="${showtime}">Showtime</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="movie-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-ticket-alt text-success"></i>
+                            <span>Regular: $<span th:text="${movie.regularPrice}">10.00</span></span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-crown text-warning"></i>
+                            <span>VIP: $<span th:text="${movie.vipPrice}">15.00</span> (50% Premium)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theater Selector -->
+        <div class="theater-selector">
+            <h4><i class="fas fa-building me-2"></i>Select Theater</h4>
+            <div class="theater-cards" id="theaterCards">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p>Loading theaters...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seats Container -->
+        <div class="seats-container" id="seatsContainer">
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #10b981;"></div>
+                    <span>Available</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #f59e0b;"></div>
+                    <span>VIP Available</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #667eea;"></div>
+                    <span>Selected</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #ef4444;"></div>
+                    <span>Occupied</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #94a3b8;"></div>
+                    <span>Reserved</span>
+                </div>
+            </div>
+
+            <div class="seats-grid" id="seatsGrid">
+                <!-- Seats will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Summary -->
+    <div class="booking-summary" id="bookingSummary">
+        <div class="summary-content">
+            <div class="summary-details">
+                <div class="summary-item">
+                    <span class="summary-label">Selected Seats</span>
+                    <span class="summary-value" id="selectedSeatsCount">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Regular Seats</span>
+                    <span class="summary-value" id="regularSeatsCount">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">VIP Seats</span>
+                    <span class="summary-value" id="vipSeatsCount">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Price</span>
+                    <span class="summary-value total-price">$<span id="totalPrice">0.00</span></span>
+                </div>
+            </div>
+            <button class="confirm-btn" id="confirmBtn" onclick="confirmBooking()">
+                <i class="fas fa-check-circle me-2"></i>Confirm Booking
+            </button>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script th:inline="javascript">
+        // Movie and showtime data from server
+        const movieData = /*[[${movie}]]*/ {};
+        const selectedShowtime = /*[[${showtime}]]*/ '';
+        const selectedDate = /*[[${selectedDate}]]*/ '';
+        
+        let theaters = [];
+        let selectedTheater = null;
+        let theaterSeats = [];
+        let selectedSeats = [];
+
+        // Load theaters on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserName();
+            loadTheaters();
+        });
+
+        // Load user name
+        function loadUserName() {
+            const username = sessionStorage.getItem('username') || localStorage.getItem('username') || 'User';
+            document.getElementById('userName').textContent = username;
+        }
+
+        // Load all theaters
+        async function loadTheaters() {
+            try {
+                const response = await fetch('/client/movies/api/theaters');
+                theaters = await response.json();
+                displayTheaters();
+            } catch (error) {
+                console.error('Error loading theaters:', error);
+                document.getElementById('theaterCards').innerHTML = '<p class="text-danger">Error loading theaters</p>';
+            }
+        }
+
+        // Display theaters
+        function displayTheaters() {
+            const container = document.getElementById('theaterCards');
+            
+            if (theaters.length === 0) {
+                container.innerHTML = '<p class="text-muted">No theaters available</p>';
+                return;
+            }
+
+            container.innerHTML = theaters.map(theater => `
+                <div class="theater-card" onclick="selectTheater(${theater.id})" id="theater-${theater.id}">
+                    <div class="theater-name">${theater.theaterName}</div>
+                    <div class="theater-capacity">
+                        <i class="fas fa-couch me-1"></i>
+                        ${theater.totalSeats} seats
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Select theater
+        async function selectTheater(theaterId) {
+            selectedTheater = theaters.find(t => t.id === theaterId);
+            
+            // Update UI
+            document.querySelectorAll('.theater-card').forEach(card => card.classList.remove('selected'));
+            document.getElementById(`theater-${theaterId}`).classList.add('selected');
+            
+            // Load seats
+            await loadTheaterSeats(theaterId);
+            
+            // Show seats container
+            document.getElementById('seatsContainer').classList.add('active');
+            
+            // Scroll to seats
+            document.getElementById('seatsContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Load theater seats
+        async function loadTheaterSeats(theaterId) {
+            try {
+                const url = `/client/movies/api/theaters/${theaterId}/seats?movieId=${movieData.id}&showtime=${encodeURIComponent(selectedShowtime)}&date=${selectedDate}`;
+                const response = await fetch(url);
+                theaterSeats = await response.json();
+                selectedSeats = []; // Reset selections
+                displaySeats();
+                updateSummary();
+            } catch (error) {
+                console.error('Error loading seats:', error);
+                document.getElementById('seatsGrid').innerHTML = '<p class="text-danger">Error loading seats</p>';
+            }
+        }
+
+        // Display seats
+        function displaySeats() {
+            const grid = document.getElementById('seatsGrid');
+            
+            if (theaterSeats.length === 0) {
+                grid.innerHTML = '<p class="text-muted">No seats available</p>';
+                return;
+            }
+
+            // Group seats by section
+            const vipSeats = theaterSeats.filter(s => s.seatSection === 'VIP');
+            const sectionASeats = theaterSeats.filter(s => s.seatSection === 'SECTION_A');
+            const sectionBSeats = theaterSeats.filter(s => s.seatSection === 'SECTION_B');
+
+            let html = '';
+
+            // VIP Section (TOP - full width)
+            if (vipSeats.length > 0) {
+                html += '<div class="seat-section vip-section">';
+                html += '<div class="section-header vip"><i class="fas fa-crown me-2"></i>VIP Section</div>';
+                html += renderSeatRows(vipSeats, 'vip');
+                html += '</div>';
+            }
+
+            // Sections B and A horizontally (B on LEFT, A on RIGHT)
+            if (sectionBSeats.length > 0 || sectionASeats.length > 0) {
+                html += '<div class="sections-horizontal">';
+                
+                // Section B (LEFT SIDE)
+                if (sectionBSeats.length > 0) {
+                    html += '<div class="seat-section">';
+                    html += '<div class="section-header">Section B (LEFT SIDE)</div>';
+                    html += renderSeatRows(sectionBSeats, 'regular');
+                    html += '</div>';
+                }
+
+                // Section A (RIGHT SIDE)
+                if (sectionASeats.length > 0) {
+                    html += '<div class="seat-section">';
+                    html += '<div class="section-header">Section A (RIGHT SIDE)</div>';
+                    html += renderSeatRows(sectionASeats, 'regular');
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+            }
+
+            // Screen at the bottom
+            html += '<div class="screen"><i class="fas fa-tv me-2"></i>SCREEN</div>';
+
+            grid.innerHTML = html;
+        }
+
+        // Render seat rows
+        function renderSeatRows(seats, type) {
+            // Group by row
+            const rows = {};
+            
+            seats.forEach(seat => {
+                if (!rows[seat.rowNumber]) rows[seat.rowNumber] = {};
+                rows[seat.rowNumber][seat.columnNumber] = seat;
+            });
+
+            let html = '<div class="section-rows">';
+            
+            // Sort rows numerically
+            const sortedRowNumbers = Object.keys(rows).sort((a, b) => parseInt(a) - parseInt(b));
+            
+            sortedRowNumbers.forEach(rowNum => {
+                html += '<div class="seat-row">';
+                html += `<div class="row-label">Row ${rowNum}</div>`;
+                html += '<div class="row-seats">';
+                
+                // Render seats 1-8 in main group
+                for (let col = 1; col <= 8; col++) {
+                    const seat = rows[rowNum][col];
+                    
+                    if (seat) {
+                        const isAvailable = seat.seatStatus === 'AVAILABLE';
+                        const isSelected = selectedSeats.some(s => s.id === seat.id);
+                        const statusClass = isSelected ? 'selected' : seat.seatStatus.toLowerCase();
+                        
+                        html += `<div class="seat ${type} ${statusClass}" 
+                                      data-seat-id="${seat.id}"
+                                      onclick="${isAvailable || isSelected ? `toggleSeat(${seat.id})` : ''}"
+                                      title="${seat.seatNumber} - ${seat.seatStatus}">
+                                    ${seat.columnNumber}
+                                </div>`;
+                    }
+                }
+                
+                // Add gap/spacer before seats 9-10
+                if (rows[rowNum][9] || rows[rowNum][10]) {
+                    html += '<div class="seat-gap"></div>';
+                    
+                    // Render seats 9-10 separately
+                    for (let col = 9; col <= 10; col++) {
+                        const seat = rows[rowNum][col];
+                        
+                        if (seat) {
+                            const isAvailable = seat.seatStatus === 'AVAILABLE';
+                            const isSelected = selectedSeats.some(s => s.id === seat.id);
+                            const statusClass = isSelected ? 'selected' : seat.seatStatus.toLowerCase();
+                            
+                            html += `<div class="seat ${type} ${statusClass}" 
+                                          data-seat-id="${seat.id}"
+                                          onclick="${isAvailable || isSelected ? `toggleSeat(${seat.id})` : ''}"
+                                          title="${seat.seatNumber} - ${seat.seatStatus}">
+                                        ${seat.columnNumber}
+                                    </div>`;
+                        }
+                    }
+                }
+                
+                html += '</div></div>';
+            });
+            
+            html += '</div>';
+            return html;
+        }
+
+        // Toggle seat selection
+        function toggleSeat(seatId) {
+            const seat = theaterSeats.find(s => s.id === seatId);
+            if (!seat || seat.seatStatus !== 'AVAILABLE') return;
+
+            const index = selectedSeats.findIndex(s => s.id === seatId);
+            
+            if (index > -1) {
+                // Deselect
+                selectedSeats.splice(index, 1);
+            } else {
+                // Select
+                selectedSeats.push(seat);
+            }
+
+            // Re-render seats to update selection
+            displaySeats();
+            updateSummary();
+        }
+
+        // Update booking summary
+        function updateSummary() {
+            const regularSeats = selectedSeats.filter(s => s.seatSection !== 'VIP');
+            const vipSeats = selectedSeats.filter(s => s.seatSection === 'VIP');
+            
+            const regularPrice = movieData.regularPrice || 0;
+            const vipPrice = movieData.vipPrice || 0;
+            
+            const totalPrice = (regularSeats.length * regularPrice) + (vipSeats.length * vipPrice);
+
+            document.getElementById('selectedSeatsCount').textContent = selectedSeats.length;
+            document.getElementById('regularSeatsCount').textContent = regularSeats.length;
+            document.getElementById('vipSeatsCount').textContent = vipSeats.length;
+            document.getElementById('totalPrice').textContent = totalPrice.toFixed(2);
+
+            const summary = document.getElementById('bookingSummary');
+            const confirmBtn = document.getElementById('confirmBtn');
+            
+            if (selectedSeats.length > 0) {
+                summary.classList.add('active');
+                confirmBtn.disabled = false;
+            } else {
+                summary.classList.remove('active');
+                confirmBtn.disabled = true;
+            }
+        }
+
+        // Confirm booking
+        async function confirmBooking() {
+            if (selectedSeats.length === 0) {
+                alert('Please select at least one seat');
+                return;
+            }
+
+            if (!selectedTheater) {
+                alert('Please select a theater');
+                return;
+            }
+
+            const confirmBtn = document.getElementById('confirmBtn');
+            const originalText = confirmBtn.innerHTML;
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+
+            try {
+                const bookingData = {
+                    movieId: movieData.id,
+                    theaterId: selectedTheater.id,
+                    showtime: selectedShowtime,
+                    date: selectedDate,
+                    seatIds: selectedSeats.map(s => s.id)
+                };
+
+                console.log('Creating booking:', bookingData);
+
+                const response = await fetch('/client/movies/api/bookings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(bookingData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(`🎉 Booking Created Successfully!\n\n` +
+                          `Booking Reference: ${result.bookingReference}\n` +
+                          `Total Amount: $${result.totalPrice.toFixed(2)}\n\n` +
+                          `⏰ Your seats are reserved for 5 minutes.\n` +
+                          `Please complete payment before expiry.\n\n` +
+                          `Redirecting to payment page...`);
+                    
+                    // Redirect to payment page (to be created)
+                    window.location.href = `/client/movies/payment?reference=${result.bookingReference}`;
+                } else {
+                    throw new Error(result.error || 'Booking failed');
+                }
+            } catch (error) {
+                console.error('Booking error:', error);
+                alert('❌ Booking Failed\n\n' + error.message + '\n\nPlease try again or select different seats.');
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = originalText;
+                
+                // Reload seats to show updated availability
+                if (selectedTheater) {
+                    await loadTheaterSeats(selectedTheater.id);
+                }
+            }
+        }
+
+        // Logout function
+        // Session validation - prevent back button access after logout
+        function validateSession() {
+            // Disable back button functionality after logout
+            window.history.pushState(null, null, window.location.href);
+            window.onpopstate = function() {
+                window.history.pushState(null, null, window.location.href);
+            };
+        }
+        
+        // Call session validation on page load
+        validateSession();
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear session storage first
+                sessionStorage.clear();
+                localStorage.clear();
+                
+                fetch('/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                }).then(() => {
+                    // Prevent back button
+                    window.location.replace('/');
+                }).catch(() => {
+                    // Prevent back button
+                    window.location.replace('/');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

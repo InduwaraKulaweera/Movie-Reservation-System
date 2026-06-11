@@ -1,0 +1,39 @@
+# Database Configuration for SQL Server
+spring.datasource.url=jdbc:sqlserver://localhost:1433;databaseName=moviesystem_db;trustServerCertificate=true
+spring.datasource.username=sa
+spring.datasource.password=YourPassword@123
+spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+# JPA Configuration
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.SQLServerDialect
+spring.jpa.properties.hibernate.jdbc.time_zone=UTC
+
+# Thymeleaf Configuration
+spring.thymeleaf.cache=false
+spring.thymeleaf.prefix=classpath:/templates/
+spring.thymeleaf.suffix=.html
+
+# Server Configuration
+server.port=8080
+
+# Application Configuration
+app.name=moviesystem
+app.url=http://localhost:8080
+
+# Email Configuration
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=yourmoviedestination@gmail.com
+spring.mail.password=hpuz pped rzdy bpqj
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.starttls.required=true
+spring.mail.properties.mail.smtp.connectiontimeout=5000
+spring.mail.properties.mail.smtp.timeout=5000
+spring.mail.properties.mail.smtp.writetimeout=5000
+
+# Email Settings
+app.email.from=yourmoviedestination@gmail.com
+app.email.sender-name=CineVista

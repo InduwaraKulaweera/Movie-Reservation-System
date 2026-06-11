@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - CineVista</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --dark-bg: #ffffff;
+            --dark-alt: #f9fafb;
+            --gold-color: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            color: #1f2937;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .navbar-brand i {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link {
+            color: #6b7280 !important;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+            transform: translateY(-2px);
+        }
+
+        .profile-dropdown .dropdown-toggle {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-dropdown .dropdown-menu {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+            padding: 10px;
+            min-width: 220px;
+        }
+
+        .profile-dropdown .dropdown-item {
+            color: #1f2937;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin: 5px 0;
+            transition: all 0.3s;
+        }
+
+        .profile-dropdown .dropdown-item:hover {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .payment-container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        .payment-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .payment-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .payment-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .timer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 25px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 18px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+        }
+
+        .timer.warning {
+            background: rgba(245, 158, 11, 0.3);
+            animation: pulse 1s infinite;
+        }
+
+        .timer.danger {
+            background: rgba(239, 68, 68, 0.3);
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .payment-body {
+            padding: 45px;
+        }
+
+        .booking-summary {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 35px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+            color: #1f2937;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding-top: 25px;
+            margin-top: 15px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .payment-form {
+            background: transparent;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .form-control {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            color: #1f2937;
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-control:focus {
+            background: #ffffff;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+            color: #1f2937;
+        }
+
+        .btn-pay {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 25px;
+            transition: all 0.3s;
+        }
+
+        .btn-pay:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-pay:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            color: #1f2937;
+            border-radius: 8px;
+            padding: 14px 35px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .btn-cancel:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+        .card-logos {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        .card-logos i {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+        }
+
+        .seat-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .seat-chip {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .seat-chip.vip {
+            background: linear-gradient(135deg, var(--gold-color), #f59e0b);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/client/movies">
+                <i class="fas fa-film me-2"></i>CineVista
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/client/movies">
+                            <i class="fas fa-film me-2"></i>Movies
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/client/bookings">
+                            <i class="fas fa-ticket-alt me-2"></i>My Bookings
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown profile-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="/client/profile">
+                                    <i class="fas fa-user me-2"></i>My Profile
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="#" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="payment-container" style="padding: 40px 20px;">
+        <div class="payment-card">
+            <div class="payment-header">
+                <h1><i class="fas fa-credit-card me-2"></i>Complete Payment</h1>
+                <p>Booking Reference: <span id="bookingRef"></span></p>
+                <div class="timer" id="timer">
+                    <i class="fas fa-clock me-2"></i>
+                    <span id="timeLeft">5:00</span>
+                </div>
+            </div>
+
+            <div class="payment-body">
+                <div class="booking-summary">
+                    <h4 class="mb-3"><i class="fas fa-ticket-alt me-2"></i>Booking Summary</h4>
+                    
+                    <div class="summary-item">
+                        <span><i class="fas fa-film me-2"></i>Movie</span>
+                        <strong id="movieTitle">-</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span><i class="fas fa-clock me-2"></i>Showtime</span>
+                        <strong id="showtime">-</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span><i class="fas fa-theater-masks me-2"></i>Theater</span>
+                        <strong id="theater">-</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span><i class="fas fa-couch me-2"></i>Selected Seats</span>
+                        <strong id="seatCount">-</strong>
+                    </div>
+                    
+                    <div id="seatsList" class="seat-chips"></div>
+                    
+                    <div class="summary-item">
+                        <span>TOTAL AMOUNT</span>
+                        <strong>$<span id="totalAmount">0.00</span></strong>
+                    </div>
+                    
+                    <!-- Coupon Section -->
+                    <div style="border-top: 1px solid rgba(255,255,255,0.2); margin-top: 15px; padding-top: 15px;">
+                        <h6 style="color: rgba(255,255,255,0.9); margin-bottom: 12px;">
+                            <i class="fas fa-ticket-alt me-2"></i>Have a Discount Coupon?
+                        </h6>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="couponInput" class="form-control" 
+                                   style="flex: 1; padding: 10px 14px;" 
+                                   placeholder="Enter coupon code" 
+                                   maxlength="20">
+                            <button type="button" id="applyCouponBtn" 
+                                    style="background: linear-gradient(135deg, #28a745, #20c997); 
+                                           border: none; color: white; padding: 10px 20px; 
+                                           border-radius: 10px; font-weight: 600; cursor: pointer;
+                                           white-space: nowrap;">
+                                Apply Coupon
+                            </button>
+                        </div>
+                        <div id="couponMessage" style="margin-top: 8px; font-size: 0.9rem; display: none;"></div>
+                        <div id="discountDisplay" style="margin-top: 8px; display: none;">
+                            <div style="background: rgba(40, 167, 69, 0.2); padding: 10px; border-radius: 8px;">
+                                <div style="color: #28a745; font-weight: 600;">
+                                    ✓ Discount Applied: <span id="discountAmount">0.00</span>
+                                </div>
+                                <div style="color: rgba(255,255,255,0.8); font-size: 0.85rem; margin-top: 4px;">
+                                    Final Amount: $<span id="finalAmount">0.00</span>
+                                </div>
+                                <button type="button" id="removeCouponBtn" 
+                                        style="background: rgba(255,255,255,0.2); border: none; 
+                                               color: white; padding: 4px 8px; border-radius: 4px;
+                                               font-size: 0.8rem; cursor: pointer; margin-top: 6px;">
+                                    Remove Coupon
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="paymentForm" class="payment-form">
+                    <h5 class="mb-4"><i class="fas fa-lock me-2"></i>Payment Details</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" class="form-control" id="cardNumber" 
+                               placeholder="1234 5678 9012 3456" maxlength="19" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="text" class="form-control" id="expiryDate" 
+                                   placeholder="MM/YY" maxlength="5" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CVV</label>
+                            <input type="text" class="form-control" id="cvv" 
+                                   placeholder="123" maxlength="3" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Cardholder Name</label>
+                        <input type="text" class="form-control" id="cardholderName" 
+                               placeholder="John Doe" required>
+                    </div>
+
+                    <button type="submit" class="btn-pay" id="payBtn">
+                        <i class="fas fa-lock me-2"></i>Pay $<span id="payAmount">0.00</span>
+                    </button>
+
+                    <button type="button" class="btn-cancel" onclick="cancelBooking()">
+                        <i class="fas fa-times me-2"></i>Cancel Booking
+                    </button>
+
+                    <div class="card-logos">
+                        <i class="fab fa-cc-visa"></i>
+                        <i class="fab fa-cc-mastercard"></i>
+                        <i class="fab fa-cc-amex"></i>
+                        <i class="fab fa-cc-discover"></i>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bookingReference = '';
+        let bookingData = null;
+        let paymentId = null;
+        let timeLeft = 300; // 5 minutes in seconds
+        let timerInterval = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            bookingReference = urlParams.get('reference');
+
+            if (!bookingReference) {
+                alert('Invalid booking reference');
+                window.location.href = '/client/movies';
+                return;
+            }
+
+            loadUserName();
+            document.getElementById('bookingRef').textContent = bookingReference;
+            await loadBookingDetails();
+            await fetchPaymentId();
+            startTimer();
+            setupPaymentForm();
+        });
+
+        // Fetch payment ID for the booking
+        async function fetchPaymentId() {
+            try {
+                const response = await fetch(`/payment/api/by-booking?reference=${bookingReference}`, {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    paymentId = data.paymentId;
+                    console.log('Payment ID loaded:', paymentId);
+                } else {
+                    console.warn('Could not fetch payment ID, will try to get it from booking details');
+                    // Try to get it from booking data if available
+                    if (bookingData && bookingData.paymentId) {
+                        paymentId = bookingData.paymentId;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching payment ID:', error);
+                if (bookingData && bookingData.paymentId) {
+                    paymentId = bookingData.paymentId;
+                }
+            }
+        }
+
+        // Load user name
+        function loadUserName() {
+            const username = sessionStorage.getItem('username') || localStorage.getItem('username') || 'User';
+            document.getElementById('userName').textContent = username;
+        }
+
+        // Load booking details
+        async function loadBookingDetails() {
+            try {
+                const response = await fetch(`/client/movies/api/bookings/${bookingReference}`, {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Booking not found');
+                }
+
+                bookingData = await response.json();
+                console.log('Booking data loaded:', bookingData);
+                displayBookingDetails();
+            } catch (error) {
+                console.error('Error loading booking:', error);
+                alert('Failed to load booking details');
+                window.location.href = '/client/movies';
+            }
+        }
+
+        // Display booking details
+        function displayBookingDetails() {
+            document.getElementById('movieTitle').textContent = bookingData.movieTitle || 'Movie Title';
+            document.getElementById('showtime').textContent = bookingData.showtime || 'N/A';
+            document.getElementById('theater').textContent = bookingData.theaterName || 'Theater';
+            document.getElementById('seatCount').textContent = bookingData.totalSeats || 0;
+            document.getElementById('totalAmount').textContent = (bookingData.totalPrice || 0).toFixed(2);
+            document.getElementById('payAmount').textContent = (bookingData.totalPrice || 0).toFixed(2);
+            
+            // Display seat chips
+            const seatsContainer = document.getElementById('seatsList');
+            if (bookingData.seatIds) {
+                const seatIdArray = bookingData.seatIds.split(',');
+                seatsContainer.innerHTML = seatIdArray.map((seatId, index) => {
+                    // Determine if VIP based on count (first vipSeats are VIP)
+                    const isVip = index < (bookingData.vipSeats || 0);
+                    return `<div class="seat-chip ${isVip ? 'vip' : ''}">Seat ${seatId}</div>`;
+                }).join('');
+            } else {
+                seatsContainer.innerHTML = '<div class="seat-chip">No seats selected</div>';
+            }
+
+            // Calculate remaining time
+            if (bookingData.expiresAt) {
+                const expiryTime = new Date(bookingData.expiresAt);
+                const now = new Date();
+                timeLeft = Math.floor((expiryTime - now) / 1000);
+                
+                if (timeLeft <= 0) {
+                    alert('⏰ Booking Expired\n\nYour reservation has expired. Please book again.');
+                    window.location.href = '/client/movies';
+                }
+            }
+        }
+
+        // Start countdown timer
+        function startTimer() {
+            const timerElement = document.getElementById('timer');
+            const timeLeftElement = document.getElementById('timeLeft');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timeLeftElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                // Update timer styling
+                if (timeLeft <= 60) {
+                    timerElement.classList.add('danger');
+                } else if (timeLeft <= 120) {
+                    timerElement.classList.add('warning');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert('⏰ Booking Expired\n\nYour reservation has expired. Please book again.');
+                    window.location.href = '/client/movies';
+                }
+            }, 1000);
+        }
+
+        // Setup payment form
+        function setupPaymentForm() {
+            const form = document.getElementById('paymentForm');
+            const cardNumberInput = document.getElementById('cardNumber');
+            const expiryDateInput = document.getElementById('expiryDate');
+            const cvvInput = document.getElementById('cvv');
+
+            // Format card number
+            cardNumberInput.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\s/g, '');
+                let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                e.target.value = formattedValue;
+            });
+
+            // Format expiry date with validation
+            expiryDateInput.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                // Validate month (first 2 digits should not exceed 12)
+                if (value.length >= 2) {
+                    let month = parseInt(value.slice(0, 2));
+                    if (month > 12) {
+                        month = 12;
+                        value = '12' + value.slice(2);
+                    } else if (month === 0) {
+                        month = 1;
+                        value = '01' + value.slice(2);
+                    }
+                }
+                
+                if (value.length >= 2) {
+                    value = value.slice(0, 2) + '/' + value.slice(2, 4);
+                }
+                e.target.value = value;
+            });
+            
+            // Additional validation on blur to ensure valid month
+            expiryDateInput.addEventListener('blur', (e) => {
+                const value = e.target.value;
+                if (value.length > 0) {
+                    const parts = value.split('/');
+                    if (parts.length > 0) {
+                        const month = parseInt(parts[0]);
+                        if (month < 1 || month > 12) {
+                            alert('Invalid expiration month. Month must be between 01 and 12.');
+                            e.target.value = '';
+                            e.target.focus();
+                        }
+                    }
+                }
+            });
+
+            // CVV numbers only
+            cvvInput.addEventListener('input', (e) => {
+                e.target.value = e.target.value.replace(/\D/g, '');
+            });
+
+            // Handle form submission
+            form.addEventListener('submit', handlePayment);
+        }
+
+        // Handle payment
+        async function handlePayment(e) {
+            e.preventDefault();
+
+            const payBtn = document.getElementById('payBtn');
+            const originalText = payBtn.innerHTML;
+            payBtn.disabled = true;
+            payBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing Payment...';
+
+            try {
+                // Simulate payment processing
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Confirm booking
+                const response = await fetch(`/client/movies/api/bookings/${bookingReference}/confirm`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    clearInterval(timerInterval);
+                    alert('🎉 Payment Successful!\n\nYour booking is confirmed.\n\nBooking Reference: ' + bookingReference);
+                    window.location.href = '/client/movies/booking-success?reference=' + bookingReference;
+                } else {
+                    throw new Error(result.error || 'Payment failed');
+                }
+            } catch (error) {
+                console.error('Payment error:', error);
+                alert('❌ Payment Failed\n\n' + error.message);
+                payBtn.disabled = false;
+                payBtn.innerHTML = originalText;
+            }
+        }
+
+        // Cancel booking
+        async function cancelBooking() {
+            if (!confirm('Are you sure you want to cancel this booking?\n\nYour seats will be released.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/client/movies/api/bookings/${bookingReference}/cancel`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    clearInterval(timerInterval);
+                    alert('Booking cancelled successfully');
+                    window.location.href = '/client/movies';
+                }
+            } catch (error) {
+                console.error('Cancel error:', error);
+                alert('Failed to cancel booking');
+            }
+        }
+
+        // Session validation - prevent back button access after logout
+        function validateSession() {
+            // Disable back button functionality after logout
+            window.history.pushState(null, null, window.location.href);
+            window.onpopstate = function() {
+                window.history.pushState(null, null, window.location.href);
+            };
+        }
+        
+        // Call session validation on page load
+        validateSession();
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear session storage first
+                sessionStorage.clear();
+                localStorage.clear();
+                
+                fetch('/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                }).then(() => {
+                    // Prevent back button
+                    window.location.replace('/');
+                }).catch(() => {
+                    // Prevent back button
+                    window.location.replace('/');
+                });
+            }
+        }
+
+        // Coupon handling
+        let appliedCoupon = null;
+        let originalTotalAmount = 0;
+        
+        document.getElementById('applyCouponBtn').addEventListener('click', async function() {
+            const couponCode = document.getElementById('couponInput').value.trim();
+            const couponMessage = document.getElementById('couponMessage');
+            const payBtn = document.getElementById('payBtn');
+            
+            if (!couponCode) {
+                couponMessage.style.display = 'block';
+                couponMessage.style.color = '#ff6b6b';
+                couponMessage.textContent = 'Please enter a coupon code';
+                return;
+            }
+            
+            if (!paymentId) {
+                couponMessage.style.display = 'block';
+                couponMessage.style.color = '#ff6b6b';
+                couponMessage.textContent = 'Payment not initialized';
+                return;
+            }
+            
+            try {
+                couponMessage.textContent = 'Validating coupon...';
+                couponMessage.style.color = 'rgba(255,255,255,0.7)';
+                couponMessage.style.display = 'block';
+                
+                const response = await fetch('/payment/api/validate-coupon', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    credentials: 'include',
+                    body: `couponCode=${encodeURIComponent(couponCode)}&paymentId=${paymentId}`
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    appliedCoupon = couponCode;
+                    document.getElementById('discountAmount').textContent = result.discountAmount.toFixed(2);
+                    document.getElementById('finalAmount').textContent = result.finalAmount.toFixed(2);
+                    document.getElementById('discountDisplay').style.display = 'block';
+                    document.getElementById('couponInput').disabled = true;
+                    document.getElementById('applyCouponBtn').disabled = true;
+                    
+                    // Update payment button
+                    payBtn.innerHTML = '<i class="fas fa-lock me-2"></i>Pay $' + result.finalAmount.toFixed(2);
+                    
+                    couponMessage.style.display = 'none';
+                } else {
+                    couponMessage.style.color = '#ff6b6b';
+                    couponMessage.textContent = result.message || 'Coupon validation failed';
+                    document.getElementById('discountDisplay').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Coupon validation error:', error);
+                couponMessage.style.color = '#ff6b6b';
+                couponMessage.textContent = 'Error validating coupon. Please try again.';
+                document.getElementById('discountDisplay').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('removeCouponBtn').addEventListener('click', async function() {
+            if (!paymentId) return;
+            
+            try {
+                const response = await fetch('/payment/api/remove-coupon', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    credentials: 'include',
+                    body: `paymentId=${paymentId}`
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    appliedCoupon = null;
+                    document.getElementById('couponInput').value = '';
+                    document.getElementById('couponInput').disabled = false;
+                    document.getElementById('applyCouponBtn').disabled = false;
+                    document.getElementById('discountDisplay').style.display = 'none';
+                    document.getElementById('couponMessage').style.display = 'none';
+                    document.getElementById('totalAmount').textContent = result.finalAmount.toFixed(2);
+                    document.getElementById('payAmount').textContent = result.finalAmount.toFixed(2);
+                    document.getElementById('payBtn').innerHTML = '<i class="fas fa-lock me-2"></i>Pay $' + result.finalAmount.toFixed(2);
+                }
+            } catch (error) {
+                console.error('Remove coupon error:', error);
+                alert('Error removing coupon');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie System - Generate Theater Seats</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary-color: #6c757d;
+        --secondary-color: #495057;
+        --accent-color: #007bff;
+        --success-color: #28a745;
+        --warning-color: #ffc107;
+        --danger-color: #dc3545;
+        --light-bg: #f8f9fa;
+        --white: #ffffff;
+        --border-color: #e9ecef;
+        --text-muted: #6c757d;
+        --shadow-light: 0 2px 4px rgba(0, 0, 0, 0.04);
+        --shadow-medium: 0 4px 8px rgba(0, 0, 0, 0.08);
+        --shadow-heavy: 0 8px 16px rgba(0, 0, 0, 0.12);
+      }
+
+      body {
+        overflow-x: hidden;
+        background-color: var(--light-bg);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      .sidebar {
+        min-height: 100vh;
+        background: var(--white);
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 260px;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        border-right: 1px solid var(--border-color);
+        box-shadow: var(--shadow-light);
+      }
+
+      .main-content {
+        margin-left: 260px;
+        min-height: 100vh;
+        width: calc(100% - 260px);
+        overflow-x: hidden;
+      }
+
+      .sidebar .nav-link {
+        color: var(--secondary-color);
+        margin: 4px 8px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        padding: 12px 16px;
+        font-weight: 500;
+      }
+
+      .sidebar .nav-link:hover {
+        color: var(--accent-color);
+        background-color: rgba(0, 123, 255, 0.05);
+      }
+
+      .sidebar .nav-link.active {
+        color: var(--accent-color);
+        background-color: rgba(0, 123, 255, 0.1);
+        font-weight: 600;
+      }
+
+      .admin-header {
+        background: var(--white);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: var(--shadow-light);
+      }
+
+      /* Sidebar branding */
+      .sidebar-brand {
+        padding: 24px 16px;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 16px;
+      }
+
+      .sidebar-brand h4 {
+        color: var(--secondary-color);
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 0;
+      }
+
+      .sidebar hr {
+        border-color: var(--border-color);
+        margin: 16px 8px;
+      }
+
+      /* Welcome text */
+      .welcome-text {
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* Container improvements */
+      .container-fluid {
+        max-width: 100%;
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .admin-header {
+        background: var(--white);
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: var(--shadow-light);
+      }
+
+      .capacity-item {
+        text-align: center;
+        padding: 1rem;
+      }
+
+      .capacity-number {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: var(--secondary-color);
+      }
+
+      .capacity-label {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* Section Selection */
+      .section-indicator {
+        background: var(--white);
+        border: 2px solid var(--border-color);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        text-align: center;
+        transition: var(--transition);
+        min-height: 140px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .section-indicator:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--accent-color);
+      }
+
+      .section-vip .section-indicator {
+        border-color: var(--warning-color);
+      }
+
+      .section-a .section-indicator {
+        border-color: var(--success-color);
+      }
+
+      .section-b .section-indicator {
+        border-color: var(--accent-color);
+      }
+
+      .section-card {
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        margin-bottom: 1rem;
+      }
+
+      .section-card.selected .section-indicator {
+        border-color: var(--accent-color);
+        border-width: 3px;
+        background: rgba(52, 152, 219, 0.05);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .section-card.selected .section-indicator::after {
+        content: "✓";
+        position: absolute;
+        top: 0.5rem;
+        right: 0.75rem;
+        background: var(--accent-color);
+        color: var(--white);
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.875rem;
+        animation: checkmark 0.3s ease-in-out;
+      }
+
+      @keyframes checkmark {
+        0% {
+          transform: scale(0);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .section-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+        display: block;
+      }
+
+      .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--secondary-color);
+      }
+
+      .section-description {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+      }
+
+      .existing-count {
+        background: var(--light-bg);
+        color: var(--text-muted);
+        border-radius: 6px;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border: 1px solid var(--border-color);
+      }
+
+      .preview-grid {
+        display: grid;
+        gap: 4px;
+        margin: 1rem 0;
+        padding: 1.5rem;
+        background: var(--light-bg);
+        border-radius: var(--border-radius);
+        border: 1px solid var(--border-color);
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      .preview-sTheater {
+        width: 28px;
+        height: 28px;
+        background: var(--success-color);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 0.625rem;
+        font-weight: 600;
+        transition: var(--transition);
+      }
+
+      .preview-SEAT:hover {
+        transform: scale(1.1);
+        box-shadow: var(--shadow);
+      }
+
+      .form-select,
+      .form-control {
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        transition: var(--transition);
+        padding: 0.75rem;
+      }
+
+      .form-select:focus,
+      .form-control:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.1);
+      }
+
+      .btn {
+        border-radius: 8px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: var(--transition);
+        border: none;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+      }
+
+      .btn-primary {
+        background: var(--accent-color);
+        color: var(--white);
+      }
+
+      .btn-success {
+        background: var(--success-color);
+        color: var(--white);
+      }
+
+      .btn-secondary {
+        background: var(--text-muted);
+        color: var(--white);
+      }
+
+      /* Cards */
+      .card {
+        background: var(--white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow);
+      }
+
+      .card-header {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        color: var(--white);
+        border: none;
+        font-weight: 600;
+      }
+
+      .capacity-status-card {
+        background: var(--white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+      }
+
+      .capacity-status-card:hover {
+        box-shadow: var(--shadow);
+      }
+
+      .help-btn {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 50%;
+        background: var(--accent-color);
+        color: var(--white);
+        border: none;
+        font-size: 1.25rem;
+        box-shadow: var(--shadow-lg);
+        transition: var(--transition);
+        z-index: 1000;
+      }
+
+      .help-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+      }
+
+      .animate-fade-in {
+        animation: fadeInUp 0.5s ease;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        .admin-sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.3s ease;
+        }
+        .main-content {
+          margin-left: 0;
+        }
+        .capacity-number {
+          font-size: 1.5rem;
+        }
+        .section-icon {
+          font-size: 2rem;
+        }
+        .preview-sTheater {
+          width: 24px;
+          height: 24px;
+          font-size: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid p-0">
+      <div class="row g-0">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+          <div class="p-4">
+            <h5 class="text-primary mb-4">
+              <i class="fas fa-film me-2"></i>Theater Manager
+            </h5>
+            <ul class="nav flex-column">
+              <li class="nav-item mb-2">
+                <a class="nav-link" href="/admin/theater-manager">
+                  <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+              </li>
+              <li class="nav-item mb-2">
+                <a class="nav-link" href="/admin/theater-manager/theaters">
+                  <i class="fas fa-building me-2"></i>Theaters
+                </a>
+              </li>
+              <li class="nav-item mb-2">
+                <a class="nav-link" href="/admin/theater-manager/create-theater">
+                  <i class="fas fa-plus me-2"></i>Create Theater
+                </a>
+              </li>
+              <li class="nav-item mb-2">
+                <a class="nav-link" href="#" onclick="adminLogout(); return false;">
+                  <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        <!-- Main Content with margin -->
+        <div class="main-content">
+          <!-- Header -->
+          <div class="admin-header p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <h3
+                class="mb-0"
+                style="color: var(--secondary-color); font-weight: 600"
+              >
+                <i
+                  class="fas fa-magic me-2"
+                  style="color: var(--accent-color)"
+                ></i>
+                Generate Theater Seats
+              </h3>
+              <div class="d-flex align-items-center gap-3">
+                <div class="welcome-text">
+                  <i class="fas fa-user-cog me-1"></i>
+                  Welcome, Theater Manager
+                </div>
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item">
+                      <a href="/admin/theater-manager/dashboard">Dashboard</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                      <a href="/admin/theater-manager/lots">Lots</a>
+                    </li>
+                    <li class="breadcrumb-item active">Generate Seats</li>
+                  </ol>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <div class="container-fluid">
+            <!-- Flash Messages -->
+            <div
+              th:if="${errorMessage}"
+              class="alert alert-danger alert-dismissible fade show animate-fade-in"
+              role="alert"
+            >
+              <i class="fas fa-exclamation-circle me-2"></i>
+              <span th:text="${errorMessage}"></span>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+
+            <!-- Generation Form -->
+            <div class="row justify-content-center">
+              <div class="col-lg-10">
+                <!-- Capacity Warning Card -->
+                <div
+                  class="card mb-4 animate-fade-in"
+                  th:if="${capacityInfo.availableCapacity <= 0}"
+                >
+                  <div
+                    class="card-header"
+                    style="
+                      background: var(--warning-color);
+                      color: var(--white);
+                    "
+                  >
+                    <h6 class="mb-0">
+                      <i class="fas fa-exclamation-triangle me-2"></i>
+                      Theater Capacity Reached
+                    </h6>
+                  </div>
+                  <div class="card-body">
+                    <p class="mb-2">
+                      This Theater has reached its maximum capacity. You can still
+                      manage existing Seats.
+                    </p>
+                    <p class="mb-0">
+                      <strong>Capacity:</strong>
+                      <span th:text="${capacityInfo.currentSeats}">0</span> /
+                      <span th:text="${capacityInfo.maxCapacity}">0</span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Enhanced Capacity Status Card -->
+                <div class="capacity-status-card card mb-4 animate-fade-in">
+                  <div class="card-header">
+                    <h6 class="mb-0 text-center">
+                      <i class="fas fa-info-circle me-2"></i>
+                      Theater Capacity Status
+                    </h6>
+                  </div>
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-3 capacity-item">
+                        <div
+                          class="capacity-number"
+                          th:text="${capacityInfo.maxCapacity ?: 0}"
+                        >
+                          100
+                        </div>
+                        <div class="capacity-label">Max Capacity</div>
+                      </div>
+                      <div class="col-3 capacity-item">
+                        <div
+                          class="capacity-number"
+                          th:text="${capacityInfo.currentSeats ?: 0}"
+                        >
+                          89
+                        </div>
+                        <div class="capacity-label">Current Seats</div>
+                      </div>
+                      <div class="col-3 capacity-item">
+                        <div
+                          class="capacity-number"
+                          th:text="${capacityInfo.availableCapacity ?: 0}"
+                        >
+                          11
+                        </div>
+                        <div class="capacity-label">Available</div>
+                      </div>
+                      <div class="col-3 capacity-item">
+                        <div
+                          class="progress mb-2"
+                          style="height: 8px; border-radius: 4px"
+                        >
+                          <div
+                            class="progress-bar"
+                            style="
+                              background: var(--warning-color);
+                              border-radius: 4px;
+                            "
+                            role="progressbar"
+                            th:style="'width: ' + (${capacityInfo.currentSeats ?: 0} * 100 / ${capacityInfo.maxCapacity ?: 1}) + '%'"
+                          ></div>
+                        </div>
+                        <div class="capacity-label">Usage</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Generation Form -->
+                <div class="card animate-fade-in">
+                  <div class="card-header">
+                    <h6 class="mb-0">
+                      <i class="fas fa-building me-2"></i>
+                      <span th:text="${theater.theaterName}">Theater Name</span> - SEAT
+                      Management
+                    </h6>
+                  </div>
+                  <div class="card-body">
+                    <form
+                      th:action="@{'/admin/theater-manager/theater/' + ${theater.id} + '/generate-seats'}"
+                      method="post"
+                    >
+                      <!-- Enhanced Section Selection -->
+                      <div class="mb-4">
+                        <label class="form-label fw-bold mb-3">
+                          <i
+                            class="fas fa-th-large me-2"
+                            style="color: var(--accent-color)"
+                          ></i>
+                          Select Section to Generate *
+                        </label>
+                        <div class="row g-3">
+                          <div class="col-md-4" th:each="section : ${sections}">
+                            <div
+                              class="section-card"
+                              th:data-section="${section}"
+                              th:classappend="${section.name() == 'VIP'} ? 'section-vip' : (${section.name() == 'SECTION_A'} ? 'section-a' : 'section-b')"
+                            >
+                              <div class="section-indicator">
+                                <i
+                                  class="fas section-icon"
+                                  th:classappend="${section.name() == 'VIP'} ? 'fa-crown' : 'fa-square'"
+                                  th:style="${section.name() == 'VIP'} ? 'color: var(--warning-color);' : (${section.name() == 'SECTION_A'} ? 'color: var(--success-color);' : 'color: var(--accent-color);')"
+                                ></i>
+                                <div
+                                  class="section-title"
+                                  th:text="${section.displayName}"
+                                >
+                                  VIP Section
+                                </div>
+                                <div
+                                  class="section-description"
+                                  th:text="${section.name() == 'VIP'} ? 'Premium parking' : (${section.name() == 'SECTION_A'} ? 'Right side parking' : 'Left side parking')"
+                                >
+                                  Premium parking
+                                </div>
+
+                                <!-- Show existing sTheater count -->
+                                <div
+                                  th:if="${(section.name() == 'VIP' and capacityInfo.vipSeats > 0) or 
+                                                                     (section.name() == 'SECTION_A' and capacityInfo.sectionASeats > 0) or 
+                                                                     (section.name() == 'SECTION_B' and capacityInfo.sectionBSeats > 0)}"
+                                >
+                                  <span class="existing-count">
+                                    <span
+                                      th:if="${section.name() == 'VIP'}"
+                                      th:text="${capacityInfo.vipSeats} + ' existing'"
+                                    ></span>
+                                    <span
+                                      th:if="${section.name() == 'SECTION_A'}"
+                                      th:text="${capacityInfo.sectionASeats} + ' existing'"
+                                    ></span>
+                                    <span
+                                      th:if="${section.name() == 'SECTION_B'}"
+                                      th:text="${capacityInfo.sectionBSeats} + ' existing'"
+                                    ></span>
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <input
+                          type="hidden"
+                          name="section"
+                          id="selectedSection"
+                          required
+                        />
+                      </div>
+
+                      <!-- Replace Mode Toggle -->
+                      <div
+                        class="mb-4"
+                        id="replaceModeSection"
+                        style="display: none"
+                      >
+                        <div class="alert alert-warning">
+                          <div class="form-check">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              name="replace"
+                              id="replaceMode"
+                              value="true"
+                            />
+                            <label class="form-check-label" for="replaceMode">
+                              <strong
+                                >Replace existing Seats in this section</strong
+                              >
+                            </label>
+                          </div>
+                          <small class="text-muted">
+                            This will delete all existing Seats in the selected
+                            section and create new ones. Only available Seats
+                            will be replaced.
+                          </small>
+                        </div>
+                      </div>
+
+                      <!-- Number of Seats with dynamic max -->
+                      <div class="row">
+                        <div class="col-md-6">
+                          <div class="mb-4">
+                            <label
+                              for="numberOfseats"
+                              class="form-label fw-semibold"
+                            >
+                              <i class="fas fa-hashtag me-2"></i>Number of Seats
+                              *
+                            </label>
+                            <input
+                              type="number"
+                              class="form-control"
+                              id="numberOfSeats"
+                              name="numberOfSeats"
+                              min="1"
+                              th:max="${capacityInfo.maxCapacity ?: 100}"
+                              value="10"
+                              required
+                            />
+                            <div class="form-text">
+                              <span
+                                th:if="${capacityInfo.availableCapacity > 0}"
+                              >
+                                Maximum:
+                                <span
+                                  th:text="${capacityInfo.availableCapacity}"
+                                  >0</span
+                                >
+                                Seats available
+                              </span>
+                              <span
+                                th:if="${capacityInfo.availableCapacity <= 0}"
+                                class="text-warning"
+                              >
+                                Capacity full - use replace mode to modify
+                                existing Seats
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="mb-4">
+                            <label
+                              for="seatsPerRow"
+                              class="form-label fw-semibold"
+                            >
+                              <i class="fas fa-grip-lines me-2"></i>seats per
+                              Row
+                            </label>
+                            <select
+                              class="form-select"
+                              id="seatsPerRow"
+                              name="seatsPerRow"
+                            >
+                              <option value="5">5 Seats per row</option>
+                              <option value="8">8 Seats per row</option>
+                              <option value="10" selected>
+                                10 Seats per row
+                              </option>
+                              <option value="12">12 Seats per row</option>
+                              <option value="15">15 Seats per row</option>
+                            </select>
+                            <div class="form-text">
+                              Layout configuration for the section
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Preview Area -->
+                      <div class="mb-4">
+                        <h6 class="fw-semibold mb-3">
+                          <i
+                            class="fas fa-eye me-2"
+                            style="color: var(--accent-color)"
+                          ></i
+                          >Layout Preview
+                        </h6>
+                        <div id="layoutPreview" class="preview-grid">
+                          <div class="text-center text-muted py-4">
+                            Select a section to see preview
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Action Buttons -->
+                      <div class="d-flex justify-content-between">
+                        <a
+                          th:href="@{'/admin/theater-manager/theater/' + ${theater.id} + '/seats'}"
+                          class="btn btn-secondary"
+                        >
+                          <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                        <button
+                          type="submit"
+                          class="btn btn-success"
+                          id="generateBtn"
+                          disabled
+                        >
+                          <i class="fas fa-magic me-2"></i>Generate Seats
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Help Button -->
+      <button
+        class="help-btn"
+        type="button"
+        data-bs-toggle="modal"
+        data-bs-target="#helpModal"
+      >
+        <i class="fas fa-question"></i>
+      </button>
+
+      <!-- Help Modal -->
+      <div
+        class="modal fade"
+        id="helpModal"
+        tabindex="-1"
+        aria-labelledby="helpModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-lg">
+          <div
+            class="modal-content"
+            style="border-radius: var(--border-radius)"
+          >
+            <div
+              class="modal-header"
+              style="
+                background: linear-gradient(
+                  135deg,
+                  var(--primary-color),
+                  var(--secondary-color)
+                );
+                color: var(--white);
+                border-radius: var(--border-radius) var(--border-radius) 0 0;
+              "
+            >
+              <h5 class="modal-title fw-bold" id="helpModalLabel">
+                <i class="fas fa-info-circle me-2"></i>STheater Generation Guide
+              </h5>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body p-4">
+              <div class="row">
+                <div class="col-md-6">
+                  <h6 class="fw-bold" style="color: var(--accent-color)">
+                    Section Types:
+                  </h6>
+                  <ul class="list-unstyled">
+                    <li class="mb-3 d-flex align-items-center">
+                      <span
+                        class="badge me-3 px-3 py-2"
+                        style="
+                          background: var(--warning-color);
+                          color: var(--white);
+                        "
+                      >
+                        <i class="fas fa-crown me-1"></i>VIP
+                      </span>
+                      <span>Premium with special amenities</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                      <span
+                        class="badge me-3 px-3 py-2"
+                        style="
+                          background: var(--success-color);
+                          color: var(--white);
+                        "
+                      >
+                        <i class="fas fa-square me-1"></i>Section A
+                      </span>
+                      <span>Right side standard parking</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                      <span
+                        class="badge me-3 px-3 py-2"
+                        style="
+                          background: var(--accent-color);
+                          color: var(--white);
+                        "
+                      >
+                        <i class="fas fa-square me-1"></i>Section B
+                      </span>
+                      <span>Left side standard parking</span>
+                    </li>
+                  </ul>
+                </div>
+                <div class="col-md-6">
+                  <h6 class="fw-bold" style="color: var(--accent-color)">
+                    STheater Naming Convention:
+                  </h6>
+                  <p class="text-muted mb-3">
+                    Seats are automatically named using this pattern:
+                  </p>
+                  <ul class="list-unstyled">
+                    <li class="mb-2">
+                      <code class="bg-light px-2 py-1 rounded"
+                        >VIP-R1-C1, VIP-R1-C2...</code
+                      >
+                    </li>
+                    <li class="mb-2">
+                      <code class="bg-light px-2 py-1 rounded"
+                        >A-R1-C1, A-R1-C2...</code
+                      >
+                    </li>
+                    <li class="mb-2">
+                      <code class="bg-light px-2 py-1 rounded"
+                        >B-R1-C1, B-R1-C2...</code
+                      >
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <hr class="my-4" />
+
+              <div
+                class="alert alert-info"
+                style="
+                  border-radius: var(--border-radius);
+                  border-color: var(--accent-color);
+                  background: rgba(52, 152, 219, 0.1);
+                "
+              >
+                <h6 class="fw-bold">
+                  <i class="fas fa-lightbulb me-2"></i>Tips for Better Layout:
+                </h6>
+                <ul class="mb-0">
+                  <li>
+                    Choose Seats per row based on your lot's physical layout
+                  </li>
+                  <li>
+                    VIP sections are typically placed in premium locations
+                  </li>
+                  <li>
+                    Plan your capacity carefully - Seats cannot be auto-deleted
+                    once created
+                  </li>
+                  <li>
+                    Use the preview to visualize your layout before generating
+                  </li>
+                </ul>
+              </div>
+
+              <div
+                class="alert alert-warning"
+                style="
+                  border-radius: var(--border-radius);
+                  border-color: var(--warning-color);
+                  background: rgba(243, 156, 18, 0.1);
+                "
+              >
+                <h6 class="fw-bold">
+                  <i class="fas fa-exclamation-triangle me-2"></i>Important
+                  Notes:
+                </h6>
+                <ul class="mb-0">
+                  <li>Once generated, Seats cannot be automatically deleted</li>
+                  <li>Plan your layout carefully before generation</li>
+                  <li>
+                    Replace mode will only affect available Seats in the section
+                  </li>
+                  <li>Maximum capacity is based on your lot's configuration</li>
+                </ul>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                <i class="fas fa-times me-2"></i>Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Admin logout function
+      function adminLogout() {
+        if (confirm('Are you sure you want to logout?')) {
+          fetch('/admin/logout', {
+            method: 'POST',
+            credentials: 'include'
+          }).then(() => {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.replace('/');
+          }).catch(() => {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.replace('/');
+          });
+        }
+      }
+
+      // Prevent browser back button
+      if (window.history && window.history.pushState) {
+        window.history.pushState(null, null, window.location.href);
+        window.onpopstate = function() {
+          window.history.pushState(null, null, window.location.href);
+        };
+      }
+
+      // Enhanced section selection and preview functionality
+      const sectionCards = document.querySelectorAll(".section-card");
+      const selectedSectionInput = document.getElementById("selectedSection");
+      const numberOfSeatsInput = document.getElementById("numberOfSeats");
+      const SeatsPerRowSelect = document.getElementById("seatsPerRow");
+      const layoutPreview = document.getElementById("layoutPreview");
+      const generateBtn = document.getElementById("generateBtn");
+      const replaceModeSection = document.getElementById("replaceModeSection");
+
+      // Get capacity info from Thymeleaf
+      let maxCapacity,
+        currentSeats,
+        availableCapacity,
+        vipSeats,
+        sectionASeats,
+        sectionBSeats;
+
+      try {
+        maxCapacity = parseInt("[[${capacityInfo?.maxCapacity ?: 0}]]") || 0;
+        currentSeats = parseInt("[[${capacityInfo?.currentSeats ?: 0}]]") || 0;
+        availableCapacity =
+          parseInt("[[${capacityInfo?.availableCapacity ?: 0}]]") || 0;
+        vipSeats = parseInt("[[${capacityInfo?.vipSeats ?: 0}]]") || 0;
+        sectionASeats = parseInt("[[${capacityInfo?.sectionASeats ?: 0}]]") || 0;
+        sectionBSeats = parseInt("[[${capacityInfo?.sectionBSeats ?: 0}]]") || 0;
+      } catch (e) {
+        console.error("Error parsing capacity info:", e);
+        maxCapacity = 100;
+        currentSeats = 0;
+        availableCapacity = 100;
+        vipSeats = 0;
+        sectionASeats = 0;
+        sectionBSeats = 0;
+      }
+
+      let selectedSection = null;
+
+      // Section selection
+      sectionCards.forEach((card) => {
+        const section = card.dataset.section;
+
+        card.addEventListener("click", function () {
+          // Remove selection from all cards
+          sectionCards.forEach((c) => c.classList.remove("selected"));
+
+          // Select this card
+          this.classList.add("selected");
+          selectedSection = this.dataset.section;
+          selectedSectionInput.value = selectedSection;
+
+          // Show replace mode option if section has existing Seats
+          const hasExistingSeats =
+            (section === "VIP" && vipSeats > 0) ||
+            (section === "SECTION_A" && sectionASeats > 0) ||
+            (section === "SECTION_B" && sectionBSeats > 0);
+
+          if (hasExistingSeats) {
+            replaceModeSection.style.display = "block";
+          } else {
+            replaceModeSection.style.display = "none";
+          }
+
+          // Enable generate button
+          generateBtn.disabled = false;
+
+          // Update preview
+          updatePreview();
+        });
+      });
+
+      // Update preview and validation
+      numberOfSeatsInput.addEventListener("input", function () {
+        const value = parseInt(this.value) || 0;
+        const replaceMode =
+          document.getElementById("replaceMode")?.checked || false;
+        const maxAllowed = replaceMode
+          ? maxCapacity
+          : Math.max(availableCapacity, 1);
+
+        if (value > maxAllowed && !replaceMode) {
+          this.setCustomValidity(`Maximum ${maxAllowed} Seats available`);
+          this.classList.add("is-invalid");
+          generateBtn.disabled = true;
+        } else {
+          this.setCustomValidity("");
+          this.classList.remove("is-invalid");
+          if (selectedSection) {
+            generateBtn.disabled = false;
+          }
+        }
+        updatePreview();
+      });
+
+      // Initialize form
+      if (numberOfSeatsInput) {
+        numberOfSeatsInput.max = Math.max(1, maxCapacity);
+        numberOfSeatsInput.value = Math.min(10, Math.max(availableCapacity, 1));
+      }
+
+      if (SeatsPerRowSelect) {
+        SeatsPerRowSelect.addEventListener("change", updatePreview);
+      }
+
+      // Handle replace mode changes
+      if (document.getElementById("replaceMode")) {
+        document
+          .getElementById("replaceMode")
+          .addEventListener("change", function () {
+            if (this.checked) {
+              generateBtn.textContent = "Replace Section Seats";
+              numberOfSeatsInput.max = maxCapacity;
+            } else {
+              generateBtn.textContent = "Generate Seats";
+              numberOfSeatsInput.max = availableCapacity;
+            }
+            updatePreview();
+          });
+      }
+
+      function updatePreview() {
+        if (!selectedSection || !layoutPreview) return;
+
+        const numberOfSeats = parseInt(numberOfSeatsInput.value) || 0;
+        const SeatsPerRow = parseInt(SeatsPerRowSelect.value) || 10;
+        const replaceMode =
+          document.getElementById("replaceMode")?.checked || false;
+        const maxAllowed = replaceMode ? maxCapacity : availableCapacity;
+
+        // Clear preview
+        layoutPreview.innerHTML = "";
+
+        if (numberOfSeats === 0) {
+          layoutPreview.innerHTML =
+            '<div class="text-center text-muted py-4">Enter number of Seats to see preview</div>';
+          return;
+        }
+
+        // Capacity warning
+        if (numberOfSeats > maxAllowed) {
+          const warning = document.createElement("div");
+          warning.className = "alert alert-warning";
+          warning.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>
+                    Cannot generate ${numberOfSeats} Seats. Only ${maxAllowed} Seats available.`;
+          layoutPreview.appendChild(warning);
+          return;
+        }
+
+        // Set grid template
+        layoutPreview.style.gridTemplateColumns = `repeat(${SeatsPerRow}, 1fr)`;
+
+        // Generate preview Seats
+        const lotId = /*[[${theater.id}]]*/ 1;
+        for (let i = 1; i <= numberOfSeats; i++) {
+          const row = Math.ceil(i / SeatsPerRow);
+          const col = ((i - 1) % SeatsPerRow) + 1;
+
+          const SEATDiv = document.createElement("div");
+          SEATDiv.className = "preview-SEAT";
+          SEATDiv.textContent = `${getSectionPrefix(
+            selectedSection
+          )}${row}-${col}`;
+          SEATDiv.title = `Theater ${lotId} - ${selectedSection} - Row ${row}, Column ${col}`;
+
+          layoutPreview.appendChild(SEATDiv);
+        }
+
+        // Update summary
+        const rows = Math.ceil(numberOfSeats / SeatsPerRow);
+        const summary = document.createElement("div");
+        summary.className = "text-center mt-3 small text-muted";
+        const remaining = replaceMode
+          ? maxCapacity - numberOfSeats
+          : availableCapacity - numberOfSeats;
+        summary.textContent = `${numberOfSeats} Seats in ${rows} rows | ${Math.max(
+          0,
+          remaining
+        )} Seats remaining`;
+        layoutPreview.appendChild(summary);
+      }
+
+      function getSectionPrefix(section) {
+        switch (section) {
+          case "VIP":
+            return "V";
+          case "SECTION_A":
+            return "A";
+          case "SECTION_B":
+            return "B";
+          default:
+            return "X";
+        }
+      }
+
+      // Initialize preview
+      updatePreview();
+
+      // Add stagger animation to cards
+      document
+        .querySelectorAll(".animate-fade-in")
+        .forEach((element, index) => {
+          element.style.animationDelay = `${index * 0.1}s`;
+        });
+    </script>
+  </body>
+</html>
+

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVista - Create Discount Coupon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            border-right: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: #495057;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar .nav-link {
+            color: #495057;
+            margin: 4px 8px;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: #007bff;
+            background-color: rgba(0,123,255,0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: #007bff;
+            background-color: rgba(0,123,255,0.1);
+            font-weight: 600;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+        }
+        
+        .admin-header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            padding: 20px;
+        }
+        
+        .card {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 10px 20px;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        
+        .discount-type-selector {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        
+        .discount-type-selector:hover {
+            border-color: #007bff;
+            background-color: rgba(0,123,255,0.05);
+        }
+        
+        .discount-type-selector.active {
+            background: linear-gradient(135deg, #007bff, #0056b3) !important;
+            color: white !important;
+            border-color: #007bff !important;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .form-text {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4><i class="fas fa-dollar-sign me-2"></i>Finance Manager</h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/marketing-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/marketing-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <hr style="border-color: #e9ecef; margin: 16px 8px;">
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">Create Discount Coupon</h2>
+                            <p class="text-muted mb-0 mt-2">Create a new discount coupon for movie tickets</p>
+                        </div>
+                        <a href="/admin/marketing-manager/coupons" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Back
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Content -->
+                <div class="p-4">
+                    <!-- Alerts -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <!-- Form -->
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Coupon Details</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form th:action="@{/admin/marketing-manager/coupons/create}" method="POST" th:object="${coupon}">
+                                        <!-- Coupon Code -->
+                                        <div class="mb-3">
+                                            <label for="couponCode" class="form-label">Coupon Code</label>
+                                            <input type="text" class="form-control" id="couponCode" th:field="*{couponCode}" 
+                                                   placeholder="e.g., SUMMER20, FLAT500" required
+                                                   th:classappend="${#fields.hasErrors('couponCode') ? 'is-invalid' : ''}">
+                                            <div class="form-text">Use uppercase letters, numbers, hyphens, and underscores (3-20 characters)</div>
+                                            <div th:if="${#fields.hasErrors('couponCode')}" class="invalid-feedback" th:errors="*{couponCode}"></div>
+                                        </div>
+                                        
+                                        <!-- Description -->
+                                        <div class="mb-3">
+                                            <label for="description" class="form-label">Description (Optional)</label>
+                                            <textarea class="form-control" id="description" th:field="*{description}" 
+                                                      placeholder="e.g., Summer season special discount" rows="2"></textarea>
+                                            <div class="form-text">Max 500 characters</div>
+                                        </div>
+                                        
+                                        <!-- Discount Type -->
+                                        <div class="mb-3">
+                                            <label class="form-label">Discount Type</label>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <input type="radio" class="btn-check" name="discountType" id="typePercentage" 
+                                                           value="PERCENTAGE" th:checked="*{discountType} == 'PERCENTAGE'">
+                                                    <label for="typePercentage" class="btn btn-outline-primary discount-type-selector w-100">
+                                                        <i class="fas fa-percent me-2"></i>Percentage (%)
+                                                    </label>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <input type="radio" class="btn-check" name="discountType" id="typeFixed" 
+                                                           value="FIXED_AMOUNT" th:checked="*{discountType} == 'FIXED_AMOUNT'">
+                                                    <label for="typeFixed" class="btn btn-outline-primary discount-type-selector w-100">
+                                                        <i class="fas fa-coins me-2"></i>Fixed Amount (LKR)
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Discount Value -->
+                                        <div class="mb-3">
+                                            <label for="discountValue" class="form-label">Discount Value</label>
+                                            <input type="number" class="form-control" id="discountValue" th:field="*{discountValue}" 
+                                                   placeholder="e.g., 20" step="0.01" required
+                                                   th:classappend="${#fields.hasErrors('discountValue') ? 'is-invalid' : ''}">
+                                            <div class="form-text" id="valueHelp">Enter percentage (1-100) or fixed amount in LKR</div>
+                                            <div th:if="${#fields.hasErrors('discountValue')}" class="invalid-feedback" th:errors="*{discountValue}"></div>
+                                        </div>
+                                        
+                                        <!-- Minimum Amount -->
+                                        <div class="mb-3">
+                                            <label for="minimumAmount" class="form-label">Minimum Amount (Optional)</label>
+                                            <input type="number" class="form-control" id="minimumAmount" th:field="*{minimumAmount}" 
+                                                   placeholder="e.g., 1000" step="0.01">
+                                            <div class="form-text">Minimum booking amount to apply this coupon</div>
+                                        </div>
+                                        
+                                        <!-- Maximum Discount -->
+                                        <div class="mb-3">
+                                            <label for="maximumDiscount" class="form-label">Maximum Discount (Optional)</label>
+                                            <input type="number" class="form-control" id="maximumDiscount" th:field="*{maximumDiscount}" 
+                                                   placeholder="e.g., 500" step="0.01">
+                                            <div class="form-text">Maximum discount amount for percentage coupons</div>
+                                        </div>
+                                        
+                                        <!-- Usage Limit -->
+                                        <div class="mb-3">
+                                            <label for="usageLimit" class="form-label">Usage Limit (Optional)</label>
+                                            <input type="number" class="form-control" id="usageLimit" th:field="*{usageLimit}" 
+                                                   placeholder="e.g., 100" min="1">
+                                            <div class="form-text">Leave empty for unlimited usage</div>
+                                        </div>
+                                        
+                                        <!-- Validity Period -->
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="validFrom" class="form-label">Valid From</label>
+                                                    <input type="date" class="form-control" id="validFrom" th:field="*{validFrom}" 
+                                                           required
+                                                           th:classappend="${#fields.hasErrors('validFrom') ? 'is-invalid' : ''}">
+                                                    <div th:if="${#fields.hasErrors('validFrom')}" class="invalid-feedback" th:errors="*{validFrom}"></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="validUntil" class="form-label">Valid Until</label>
+                                                    <input type="date" class="form-control" id="validUntil" th:field="*{validUntil}" 
+                                                           required
+                                                           th:classappend="${#fields.hasErrors('validUntil') ? 'is-invalid' : ''}">
+                                                    <div th:if="${#fields.hasErrors('validUntil')}" class="invalid-feedback" th:errors="*{validUntil}"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Active Status -->
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" id="isActive" th:field="*{active}" checked>
+                                                <label class="form-check-label" for="isActive">
+                                                    Activate this coupon immediately
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Send Notification Email -->
+                                        <div class="mb-4">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" id="sendNotification" name="sendNotification" value="true" checked>
+                                                <label class="form-check-label" for="sendNotification">
+                                                    <i class="fas fa-envelope me-2" style="color: #2563eb;"></i>Send notification email to all users
+                                                </label>
+                                                <div class="form-text mt-2" style="margin-left: 24px;">
+                                                    <i class="fas fa-info-circle me-1" style="color: #3b82f6;"></i>If checked, all registered users will receive an email notification about this new coupon
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Form Actions -->
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-save me-2"></i>Create Coupon
+                                            </button>
+                                            <a href="/admin/marketing-manager/coupons" class="btn btn-outline-secondary">
+                                                <i class="fas fa-times me-2"></i>Cancel
+                                            </a>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const typePercentage = document.getElementById('typePercentage');
+            const typeFixed = document.getElementById('typeFixed');
+            const typeButtons = document.querySelectorAll('.discount-type-selector');
+            const valueHelp = document.getElementById('valueHelp');
+            
+            // Set initial UI
+            if (typePercentage.checked) {
+                document.querySelector('label[for="typePercentage"]').classList.add('active');
+            } else if (typeFixed.checked) {
+                document.querySelector('label[for="typeFixed"]').classList.add('active');
+            }
+            
+            // Handle type selection
+            typeButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    typeButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    updateValueHelp();
+                });
+            });
+            
+            function updateValueHelp() {
+                if (typePercentage.checked) {
+                    valueHelp.textContent = 'Enter percentage (1-100)';
+                    document.getElementById('discountValue').max = '100';
+                } else {
+                    valueHelp.textContent = 'Enter fixed amount in LKR';
+                    document.getElementById('discountValue').removeAttribute('max');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
